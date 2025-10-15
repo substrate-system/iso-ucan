@@ -39,7 +39,12 @@
     "postversion": "git push --follow-tags && npm publish",
     "prepublishOnly": "npm run build"
   },
-  "dependencies": {},
+  "dependencies": {
+    "@standard-schema/spec": "^1.0.0",
+    "iso-did": "^2.1.1",
+    "iso-signatures": "^0.5.1",
+    "multiformats": "^13.4.1"
+  },
   "devDependencies": {
     "@preact/preset-vite": "^2.10.2",
     "@substrate-system/debug": "^0.9.24",
