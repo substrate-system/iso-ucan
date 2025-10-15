@@ -1,11 +1,8 @@
 {
-  "private": true,
-  "type": "module",
+  "name": "@substrate-system/iso-ucan",
   "version": "0.0.0",
-  "main": "dist/index.js",
-  "files": [
-    "./dist/*"
-  ],
+  "description": "UCAN",
+  "type": "module",
   "exports": {
     ".": {
       "import": "./dist/index.js",
@@ -22,6 +19,7 @@
       ]
     }
   },
+  "main": "dist/index.js",
   "scripts": {
     "lint": "eslint \"./**/*.{ts,js}\"",
     "test": "npm run build && esbuild ./test/index.ts --bundle | tapout",
@@ -64,6 +62,26 @@
     "typedoc": "^0.28.9",
     "typescript": "^5.9.2",
     "vite": "^7.0.6"
+  },
+  "directories": {
+    "example": "example",
+    "test": "test"
+  },
+  "files": [
+    "./dist/*"
+  ],
+  "keywords": [
+    "UCAN",
+    "token",
+    "signed"
+  ],
+  "homepage": "https://github.com/substrate-system/iso-ucan",
+  "bugs": {
+    "url": "https://github.com/substrate-system/iso-ucan/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/substrate-system/iso-ucan.git"
   },
   "author": "nichoth <nichoth@nichoth.com> (https://nichoth.com)",
   "license": "SEE LICENSE IN LICENSE"
