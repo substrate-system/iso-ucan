@@ -1,12 +1,12 @@
+import type { Statement, Policy } from './types.js'
+
 /**
  * Resolves a selector string against a data object, inspired by jq.
  *
- * @param {any} data The data to select from.
- * @param {string} selector The selector string (e.g., ".foo[0].bar").
- * @returns {any} The selected value, or null if the selection fails at an optional part.
- * @throws {Error} If the selection fails at a non-optional part.
+ * @returns The selected value, or null if the selection fails at an optional part.
+ * @throws Error if the selection fails at a non-optional part.
  */
-function resolveSelector (data, selector) {
+function resolveSelector (data: unknown, selector: string): unknown {
     if (selector === '.') {
         return data
     }
@@ -36,12 +36,12 @@ function resolveSelector (data, selector) {
                 if (typeof currentData !== 'object' || Array.isArray(currentData)) {
                     throw new Error(`Cannot access key "${key}" on non-object.`)
                 }
-                currentData = currentData[key]
+                currentData = (currentData as Record<string, unknown>)[key]
             } else if (part === '[]') {
                 if (Array.isArray(currentData)) {
                     // No-op for arrays, the quantifier will iterate over it.
                 } else if (typeof currentData === 'object') {
-                    currentData = Object.values(currentData)
+                    currentData = Object.values(currentData as Record<string, unknown>)
                 } else {
                     throw new Error('Cannot extract values from non-collection.')
                 }
@@ -82,26 +82,32 @@ function resolveSelector (data, selector) {
 
 /**
  * Performs a deep equality check between two values.
- * @param {any} a
- * @param {any} b
- * @returns {boolean}
  */
-function deepEqual (a, b) {
+function deepEqual (a: unknown, b: unknown): boolean {
     if (a === b) return true
     if (a && b && typeof a === 'object' && typeof b === 'object') {
         if (a.constructor !== b.constructor) return false
         if (Array.isArray(a)) {
-            if (a.length !== b.length) return false
+            if (a.length !== (b as unknown[]).length) return false
             for (let i = 0; i < a.length; i++) {
-                if (!deepEqual(a[i], b[i])) return false
+                if (!deepEqual(a[i], (b as unknown[])[i])) return false
             }
             return true
         }
         const keys = Object.keys(a)
         if (keys.length !== Object.keys(b).length) return false
+
         for (const key of keys) {
-            // biome-ignore lint/suspicious/noPrototypeBuiltins: needed
-            if (!b.hasOwnProperty(key) || !deepEqual(a[key], b[key])) return false
+            const isEq = ((b as Record<string, unknown>)
+                .hasOwnProperty(key) ||  // eslint-disable-line
+                !deepEqual(
+                    (a as Record<string, unknown>)[key],
+                    (b as Record<string, unknown>)[key]
+                ))
+
+            if (!isEq) {
+                return false
+            }
         }
         return true
     }
@@ -110,10 +116,8 @@ function deepEqual (a, b) {
 
 /**
  * Converts a UCAN glob pattern to a regular expression.
- * @param {string} pattern
- * @returns {RegExp}
  */
-function likeRegex (pattern) {
+function likeRegex (pattern: string): RegExp {
     // Convert UCAN glob pattern to a regular expression.
     // The glob pattern has `*` as a wildcard (zero or more chars)
     // and `\*` as an escape for a literal asterisk.
@@ -158,31 +162,28 @@ function likeRegex (pattern) {
 /**
  * Evaluates a single policy statement against the invocation args.
  *
- * @template Args
- * @param {Args} args The invocation arguments.
- * @param {import("./types.js").Statement<Args>} statement The policy statement.
- * @returns {boolean} The result of the evaluation.
+ * @returns The result of the evaluation.
  */
-function evaluateStatement (args, statement) {
+function evaluateStatement<Args> (args: Args, statement: Statement<Args>): boolean {
     const [op, ...params] = statement
 
     try {
         switch (op) {
             // Comparisons
             case '==': {
-                const [selector, value] = /** @type {[string, unknown]} */ (params)
+                const [selector, value] = params as [string, unknown]
 
                 return deepEqual(resolveSelector(args, selector), value)
             }
             case '!=': {
-                const [selector, value] = /** @type {[string, unknown]} */ (params)
+                const [selector, value] = params as [string, unknown]
                 return !deepEqual(resolveSelector(args, selector), value)
             }
             case '>':
             case '>=':
             case '<':
             case '<=': {
-                const [selector, value] = /** @type {[string, number]} */ (params)
+                const [selector, value] = params as [string, number]
                 const selected = resolveSelector(args, selector)
                 if (typeof selected !== 'number' || typeof value !== 'number') { return false }
                 if (op === '>') return selected > value
@@ -193,7 +194,7 @@ function evaluateStatement (args, statement) {
             }
             // Glob Matching
             case 'like': {
-                const [selector, pattern] = /** @type {[string, string]} */ (params)
+                const [selector, pattern] = params as [string, string]
                 const selected = resolveSelector(args, selector)
                 if (typeof selected !== 'string') return false
                 const regex = likeRegex(pattern)
@@ -201,32 +202,26 @@ function evaluateStatement (args, statement) {
             }
             // Connectives
             case 'and': {
-                const [statements] = /** @type {[import("./types.js").Statement[]]} */ (
-                    params
-                )
+                const [statements] = params as [Statement<Args>[]]
                 return statements.every((stmt) => evaluateStatement(args, stmt))
             }
             case 'or': {
-                const [statements] = /** @type {[import("./types.js").Statement[]]} */ (
-                    params
-                )
+                const [statements] = params as [Statement<Args>[]]
                 if (statements.length === 0) return true
                 return statements.some((stmt) => evaluateStatement(args, stmt))
             }
             case 'not': {
-                const [statement] = /** @type {[import("./types.js").Statement]} */ (
-                    params
-                )
+                const [statement] = params as [Statement<Args>]
                 return !evaluateStatement(args, statement)
             }
             // Quantification
             case 'all':
             case 'any': {
                 const [selector, innerStmt] =
-                /** @type {[string, import("./types.js").Statement]} */ (params)
+                params as [string, Statement<unknown>]
                 let collection = resolveSelector(args, selector)
 
-                if (innerStmt[0] === 'any' || innerStmt[0] === 'all') {
+                if ((innerStmt as Statement<unknown>)[0] === 'any' || (innerStmt as Statement<unknown>)[0] === 'all') {
                     return evaluateStatement(collection, innerStmt)
                 }
 
@@ -235,7 +230,7 @@ function evaluateStatement (args, statement) {
           typeof collection === 'object' &&
           !Array.isArray(collection)
                 ) {
-                    collection = Object.values(collection)
+                    collection = Object.values(collection as Record<string, unknown>)
                 }
                 if (!Array.isArray(collection)) return false
                 if (collection.length === 0) return true
@@ -260,12 +255,9 @@ function evaluateStatement (args, statement) {
 /**
  * Validates invocation arguments against a UCAN policy.
  *
- * @template {unknown} Args
- * @param {Args} args The arguments of the eventual invocation.
- * @param {import("./types.js").Policy<Args>} policy An array of policy statements.
- * @returns {boolean} True if the args are valid according to the policy, false otherwise.
+ * @returns True if the args are valid according to the policy, false otherwise.
  */
-export function validate (args, policy) {
+export function validate<Args> (args: Args, policy: Policy<Args>): boolean {
     // The top-level policy is an implicit 'and'.
     return policy.every((statement) => evaluateStatement(args, statement))
 }

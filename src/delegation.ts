@@ -1,3 +1,5 @@
+import type { DelegationValidateOptions, Policy, DelegationOptions, DelegationPayload, DID, DIDURL, StandardSchemaV1, DecodedEnvelope, DelegationFromOptions } from './types.js'
+import type { CID } from 'multiformats'
 import { base64pad } from 'iso-base/rfc4648'
 import { parse as didParse } from 'iso-did'
 import { randomBytes } from 'iso-web/crypto'
@@ -12,43 +14,26 @@ import {
     cid,
     expOrTtl,
     verifySignature,
-} from './utils.js'
-
-/**
- * @import {DelegationValidateOptions, Policy, DelegationOptions, DelegationPayload, DID, DIDURL, StandardSchemaV1} from './types.js'
- * @import {CID} from 'multiformats'
- */
+} from './util.js'
 
 /**
  * UCAN Delegation
  */
 export class Delegation {
-    /** @type {DIDURL} */
-    iss
-    /** @type {DID} */
-    aud
-    /** @type {DID | null} */
-    sub
-    /** @type {string} */
-    cmd
-    /** @type {Policy} */
-    pol
-    /** @type {number | undefined} */
-    nbf
-    /** @type {Uint8Array} */
-    nonce
-    /** @type {Record<string, unknown> | undefined} */
-    meta
-    /** @type {number | null} */
-    exp
+    iss: DIDURL
+    aud: DID
+    sub: DID | null
+    cmd: string
+    pol: Policy<unknown>
+    nbf: number | undefined
+    nonce: Uint8Array
+    meta: Record<string, unknown> | undefined
+    exp: number | null
+    envelope: DecodedEnvelope<'dlg'>
+    bytes: Uint8Array
+    cid: CID
 
-    /**
-   *
-   * @param {import("./types.js").DecodedEnvelope<'dlg'>} envelope
-   * @param {Uint8Array} bytes
-   * @param {CID} cid
-   */
-    constructor (envelope, bytes, cid) {
+    constructor (envelope: DecodedEnvelope<'dlg'>, bytes: Uint8Array, cid: CID) {
         this.envelope = envelope
         this.bytes = bytes
         this.cid = cid
@@ -65,18 +50,14 @@ export class Delegation {
     }
 
     /**
-   * Create a delegation from bytes and validate it
-   *
-   * Does not validate "not before" time, call {@link Delegation.validate} to validate it
-   *
-   * @param {import("./types.js").DelegationFromOptions} options
-   */
-    static async from (options) {
+     * Create a delegation from bytes and validate it
+     *
+     * Does not validate "not before" time, call {@link Delegation.validate} to validate it
+     */
+    static async from (options: DelegationFromOptions): Promise<Delegation> {
         const { bytes, didResolver: didResolveOptions, verifierResolver } = options
 
-        const envelope = /** @type {typeof Envelope.decode<"dlg">} */ (
-            Envelope.decode
-        )({ envelope: bytes })
+        const envelope = Envelope.decode({ envelope: bytes }) as DecodedEnvelope<'dlg'>
 
         if (envelope.spec !== 'dlg') {
             throw new Error(
@@ -95,15 +76,11 @@ export class Delegation {
     }
 
     /**
-   * Create a delegation from a base64 encoded string
-   *
-   * @param {string} token
-   */
-    static async fromString (token) {
+     * Create a delegation from a base64 encoded string
+     */
+    static async fromString (token: string): Promise<Delegation> {
         const bytes = base64pad.decode(token)
-        const envelope = /** @type {typeof Envelope.decode<"dlg">} */ (
-            Envelope.decode
-        )({ envelope: bytes })
+        const envelope = Envelope.decode({ envelope: bytes }) as DecodedEnvelope<'dlg'>
 
         if (envelope.spec !== 'dlg') {
             throw new Error(
@@ -116,16 +93,12 @@ export class Delegation {
         return new Delegation(envelope, bytes, _cid)
     }
 
-    /**
-   *
-   * @template {StandardSchemaV1} Schema
-   * @param {DelegationOptions<Schema>} options
-   */
-    static async create (options) {
+    static async create<Schema extends StandardSchemaV1> (
+        options: DelegationOptions<Schema>
+    ): Promise<Delegation> {
         const nonce = options.nonce || randomBytes(12)
 
-        /** @type {DelegationPayload<StandardSchemaV1.InferOutput<Schema>>} */
-        const payload = {
+        const payload: DelegationPayload<StandardSchemaV1.InferOutput<Schema>> = {
             iss: options.iss.toString(),
             aud: options.aud,
             sub: options.sub ? options.sub : null,
@@ -153,8 +126,7 @@ export class Delegation {
 
         const bytes = Envelope.encode({ signature, signaturePayload })
 
-        /** @type {import("./types.js").DecodedEnvelope<'dlg'>} */
-        const envelope = {
+        const envelope: DecodedEnvelope<'dlg'> = {
             alg: options.iss.signatureType,
             enc: 'DAG-CBOR',
             signature,
@@ -167,13 +139,11 @@ export class Delegation {
     }
 
     /**
-   * Validate a delegation
-   *
-   * Checks the structure, "not before" time, signature, and revocation status
-   *
-   * @param {DelegationValidateOptions} options
-   */
-    async validate (options) {
+     * Validate a delegation
+     *
+     * Checks the structure, "not before" time, signature, and revocation status
+     */
+    async validate (options: DelegationValidateOptions): Promise<boolean> {
         assertStructure(this.envelope.payload)
         assertNotBefore(this.envelope.payload.nbf)
         await verifySignature(
@@ -186,7 +156,7 @@ export class Delegation {
         return true
     }
 
-    toString () {
+    toString (): string {
         return base64pad.encode(this.bytes)
     }
 
@@ -216,11 +186,7 @@ export class Delegation {
     }
 }
 
-/**
- *
- * @param {import('./types.js').DelegationPayload} payload
- */
-function assertStructure (payload) {
+function assertStructure (payload: DelegationPayload<unknown>): void {
     didParse(payload.iss)
     didParse(payload.aud)
 

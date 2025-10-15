@@ -38,10 +38,16 @@
     "prepublishOnly": "npm run build"
   },
   "dependencies": {
+    "@ipld/dag-cbor": "^9.2.5",
     "@standard-schema/spec": "^1.0.0",
+    "@standard-schema/utils": "^0.3.0",
+    "abort-error": "^1.0.1",
     "iso-did": "^2.1.1",
     "iso-signatures": "^0.5.1",
-    "multiformats": "^13.4.1"
+    "multiformats": "^13.4.1",
+    "p-defer": "^4.0.1",
+    "race-signal": "^2.0.0",
+    "zod": "^4.1.12"
   },
   "devDependencies": {
     "@preact/preset-vite": "^2.10.2",

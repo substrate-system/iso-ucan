@@ -1,3 +1,6 @@
+import type { Delegation } from './delegation.js'
+import type { CID } from 'multiformats'
+import type { InvocationFromOptions, InvocationOptions, InvocationPayload, Payload, DecodedEnvelope } from './types.js'
 import { parse as didParse } from 'iso-did'
 import { randomBytes } from 'iso-web/crypto'
 import * as Envelope from './envelope.js'
@@ -11,35 +14,19 @@ import {
     cid,
     expOrTtl,
     verifySignature,
-} from './utils.js'
-
-/**
- * @import {Delegation} from './delegation.js'
- * @import {CID} from 'multiformats'
- */
+} from './util.js'
 
 /**
  * UCAN Invocation
  */
 export class Invocation {
-    /**
-   * @type {Delegation[]}
-   */
-    delegations
+    delegations: Delegation[]
+    cid: CID
+    envelope: DecodedEnvelope<'inv'>
+    payload: InvocationPayload
+    bytes: Uint8Array
 
-    /**
-   * @type {CID}
-   */
-    cid
-
-    /**
-   *
-   * @param {import("./types.js").DecodedEnvelope<'inv'>} envelope
-   * @param {Uint8Array} bytes
-   * @param {CID} cid
-   * @param {Delegation[]} delegations
-   */
-    constructor (envelope, bytes, cid, delegations) {
+    constructor (envelope: DecodedEnvelope<'inv'>, bytes: Uint8Array, cid: CID, delegations: Delegation[]) {
         this.envelope = envelope
         this.payload = envelope.payload
         this.bytes = bytes
@@ -47,16 +34,10 @@ export class Invocation {
         this.delegations = delegations
     }
 
-    /**
-   *
-   * @param {import("./types.js").InvocationFromOptions} options
-   */
-    static async from (options) {
+    static async from (options: InvocationFromOptions): Promise<Invocation> {
         const { bytes, audience } = options
 
-        const envelope = /** @type {typeof Envelope.decode<"inv">} */ (
-            Envelope.decode
-        )({ envelope: bytes })
+        const envelope = Envelope.decode({ envelope: bytes }) as DecodedEnvelope<'inv'>
 
         if (envelope.spec !== 'inv') {
             throw new TypeError(
@@ -81,8 +62,7 @@ export class Invocation {
         )
 
         // Resolve and validate proofs
-        /** @type {Delegation[]} */
-        const proofs = []
+        const proofs: Delegation[] = []
         const iss = didParse(envelope.payload.iss)
         if (iss.did !== envelope.payload.sub) {
             for (const proof of envelope.payload.prf) {
@@ -98,14 +78,10 @@ export class Invocation {
         return new Invocation(envelope, bytes, _cid, proofs)
     }
 
-    /**
-   * @param {import("./types.js").InvocationOptions} options
-   */
-    static async create (options) {
+    static async create (options: InvocationOptions): Promise<Invocation> {
         const nonce = options.nonce || randomBytes(12)
 
-        /** @type {import("./types.js").InvocationPayload} */
-        const payload = {
+        const payload: InvocationPayload = {
             iss: options.iss.toString(),
             aud: options.aud ? options.aud : options.sub,
             sub: options.sub,
@@ -146,8 +122,7 @@ export class Invocation {
 
         const bytes = Envelope.encode({ signature, signaturePayload })
 
-        /** @type {import("./types.js").DecodedEnvelope<'inv'>} */
-        const envelope = {
+        const envelope: DecodedEnvelope<'inv'> = {
             alg: options.iss.signatureType,
             enc: 'DAG-CBOR',
             signature,
@@ -160,10 +135,7 @@ export class Invocation {
     }
 }
 
-/**
- * @param {import('./types.js').InvocationPayload} payload
- */
-function assertStructure (payload) {
+function assertStructure (payload: InvocationPayload): void {
     didParse(payload.iss)
     didParse(payload.sub)
 
@@ -178,12 +150,7 @@ function assertStructure (payload) {
     assertExpiration(payload.exp)
 }
 
-/**
- *
- * @param {import("./types.js").InvocationPayload} payload
- * @param {Delegation[]} proofs
- */
-export function assertProofs (payload, proofs) {
+export function assertProofs (payload: InvocationPayload, proofs: Delegation[]): boolean {
     if (payload.prf.length <= 0) {
         throw new Error('UCAN Invocation proofs are required')
     }
@@ -210,8 +177,7 @@ export function assertProofs (payload, proofs) {
         }
 
         const nextProof = proofs[index + 1]
-        /** @type {import("./types.js").Payload} */
-        let next
+        let next: Payload
         if (nextProof) {
             next = nextProof.envelope.payload
         } else {
