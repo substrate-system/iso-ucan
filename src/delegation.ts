@@ -99,13 +99,13 @@ export class Delegation {
         const nonce = options.nonce || randomBytes(12)
 
         const payload:DelegationPayload<StandardSchemaV1.InferOutput<Schema>> = {
-            iss:options.iss.toString(),
-            aud:options.aud,
-            sub:options.sub ? options.sub : null,
-            pol:options.pol,
-            cmd:options.cmd,
+            iss: options.iss.toString(),
+            aud: options.aud,
+            sub: options.sub ? options.sub : null,
+            pol: options.pol,
+            cmd: options.cmd,
             nonce,
-            exp:expOrTtl(options),
+            exp: expOrTtl(options),
         }
 
         if (options.nbf) {
@@ -119,20 +119,20 @@ export class Delegation {
         assertStructure(payload)
 
         const { signature, signaturePayload } = await Envelope.sign({
-            spec:'dlg',
-            signer:options.iss,
+            spec: 'dlg',
+            signer: options.iss,
             payload,
         })
 
         const bytes = Envelope.encode({ signature, signaturePayload })
 
         const envelope:DecodedEnvelope<'dlg'> = {
-            alg:options.iss.signatureType,
-            enc:'DAG-CBOR',
+            alg: options.iss.signatureType,
+            enc: 'DAG-CBOR',
             signature,
             payload,
-            spec:'dlg',
-            version:Envelope.VERSION,
+            spec: 'dlg',
+            version: Envelope.VERSION,
         }
 
         return new Delegation(envelope, bytes, await cid(envelope))
@@ -162,25 +162,25 @@ export class Delegation {
 
     toJSON () {
         return {
-            token:this.toString(),
-            cid:this.cid.toString(),
-            envelope:{
-                payload:{
-                    iss:this.iss.toString(),
-                    aud:this.aud.toString(),
-                    sub:this.sub ? this.sub.toString() : null,
-                    cmd:this.cmd,
-                    pol:this.pol,
-                    exp:this.exp,
-                    nbf:this.nbf,
-                    nonce:base64pad.encode(this.nonce),
-                    meta:this.meta,
+            token: this.toString(),
+            cid: this.cid.toString(),
+            envelope: {
+                payload: {
+                    iss: this.iss.toString(),
+                    aud: this.aud.toString(),
+                    sub: this.sub ? this.sub.toString() : null,
+                    cmd: this.cmd,
+                    pol: this.pol,
+                    exp: this.exp,
+                    nbf: this.nbf,
+                    nonce: base64pad.encode(this.nonce),
+                    meta: this.meta,
                 },
-                signature:base64pad.encode(this.envelope.signature),
-                alg:this.envelope.alg,
-                enc:this.envelope.enc,
-                spec:this.envelope.spec,
-                version:this.envelope.version,
+                signature: base64pad.encode(this.envelope.signature),
+                alg: this.envelope.alg,
+                enc: this.envelope.enc,
+                spec: this.envelope.spec,
+                version: this.envelope.version,
             },
         }
     }

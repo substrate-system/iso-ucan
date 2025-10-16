@@ -63,7 +63,7 @@ type SelectorValue<T, S extends string> = S extends `.${infer K}`
   ? K extends keyof T
     ? T[K]
     : never
-  : S extends `[${infer I}]`
+  : S extends `[${infer _I}]`
     ? T extends Array<infer U>
       ? U
       : never

@@ -47,20 +47,20 @@ export class Capability<
         const iss = didParse(options.iss.did)
         if (iss.did !== options.sub) {
             proofs = await options.store.chain({
-                cmd:this.cmd,
-                sub:options.sub,
-                aud:options.iss.did,
-                args:result.value as CborObject,
+                cmd: this.cmd,
+                sub: options.sub,
+                aud: options.iss.did,
+                args: result.value as CborObject,
             })
         }
         return await Invocation.create({
             ...options,
-            args:result.value as CborObject,
-            cmd:this.cmd,
-            prf:proofs,
-            verifierResolver:this.verifierResolver,
-            didResolver:this.didResolver,
-            isRevoked:this.isRevoked,
+            args: result.value as CborObject,
+            cmd: this.cmd,
+            prf: proofs,
+            verifierResolver: this.verifierResolver,
+            didResolver: this.didResolver,
+            isRevoked: this.isRevoked,
         })
     }
 
@@ -68,7 +68,7 @@ export class Capability<
      * Create a delegation for this capability
      */
     async delegate (options:CapabilityDelegateOptions<Schema>):Promise<Delegation> {
-        const dlg = await Delegation.create({ ...options, cmd:this.cmd })
+        const dlg = await Delegation.create({ ...options, cmd: this.cmd })
         await options.store.add([dlg])
         return dlg
     }

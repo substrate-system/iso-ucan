@@ -21,7 +21,7 @@ export function getSignaturePayload (options:{
 
     const payloadTag:PayloadTag = `ucan/${spec}@${version ?? VERSION}` as PayloadTag
 
-    const h = varsig.encode({ enc:'DAG-CBOR', alg:signatureType })
+    const h = varsig.encode({ enc: 'DAG-CBOR', alg: signatureType })
 
     const signaturePayload = {
         h,
@@ -85,7 +85,7 @@ export async function sign (options:EnvelopeSignOptions) {
     const signaturePayload = getSignaturePayload({
         spec,
         version,
-        signatureType:signer.signatureType,
+        signatureType: signer.signatureType,
         payload,
     })
     const signature = await signer.sign(cbor.encode(signaturePayload))

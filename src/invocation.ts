@@ -82,14 +82,14 @@ export class Invocation {
         const nonce = options.nonce || randomBytes(12)
 
         const payload:InvocationPayload = {
-            iss:options.iss.toString(),
-            aud:options.aud ? options.aud : options.sub,
-            sub:options.sub,
-            cmd:options.cmd,
+            iss: options.iss.toString(),
+            aud: options.aud ? options.aud : options.sub,
+            sub: options.sub,
+            cmd: options.cmd,
             nonce,
-            exp:expOrTtl(options),
-            args:options.args,
-            prf:options.prf.map((p) => p.cid),
+            exp: expOrTtl(options),
+            args: options.args,
+            prf: options.prf.map((p) => p.cid),
         }
         if (options.cause) {
             payload.cause = options.cause
@@ -115,20 +115,20 @@ export class Invocation {
         }
 
         const { signature, signaturePayload } = await Envelope.sign({
-            spec:'inv',
-            signer:options.iss,
+            spec: 'inv',
+            signer: options.iss,
             payload,
         })
 
         const bytes = Envelope.encode({ signature, signaturePayload })
 
         const envelope:DecodedEnvelope<'inv'> = {
-            alg:options.iss.signatureType,
-            enc:'DAG-CBOR',
+            alg: options.iss.signatureType,
+            enc: 'DAG-CBOR',
             signature,
             payload,
-            spec:'inv',
-            version:Envelope.VERSION,
+            spec: 'inv',
+            version: Envelope.VERSION,
         }
 
         return new Invocation(envelope, bytes, await cid(envelope), options.prf)
