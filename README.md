@@ -6,7 +6,6 @@
 [![Common Changelog](https://nichoth.github.io/badge/common-changelog.svg)](./CHANGELOG.md)
 [![install size](https://flat.badgen.net/packagephobia/install/@substrate-system/iso-ucan)](https://packagephobia.com/result?p=@substrate-system/iso-ucan)
 [![gzip size](https://img.shields.io/bundlephobia/minzip/@substrate-system/iso-ucan?style=flat-square)](https://bundlephobia.com/@substrate-system/iso-ucan)
-[![dependencies](https://img.shields.io/badge/dependencies-zero-brightgreen.svg?style=flat-square)](package.json)
 [![license](https://img.shields.io/badge/license-Big_Time-blue?style=flat-square)](LICENSE)
 
 
