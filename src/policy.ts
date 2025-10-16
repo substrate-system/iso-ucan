@@ -6,7 +6,7 @@ import type { Statement, Policy } from './types.js'
  * @returns The selected value, or null if the selection fails at an optional part.
  * @throws Error if the selection fails at a non-optional part.
  */
-function resolveSelector (data: unknown, selector: string): unknown {
+function resolveSelector (data:unknown, selector:string):unknown {
     if (selector === '.') {
         return data
     }
@@ -83,7 +83,7 @@ function resolveSelector (data: unknown, selector: string): unknown {
 /**
  * Performs a deep equality check between two values.
  */
-function deepEqual (a: unknown, b: unknown): boolean {
+function deepEqual (a:unknown, b:unknown):boolean {
     if (a === b) return true
     if (a && b && typeof a === 'object' && typeof b === 'object') {
         if (a.constructor !== b.constructor) return false
@@ -117,7 +117,7 @@ function deepEqual (a: unknown, b: unknown): boolean {
 /**
  * Converts a UCAN glob pattern to a regular expression.
  */
-function likeRegex (pattern: string): RegExp {
+function likeRegex (pattern:string):RegExp {
     // Convert UCAN glob pattern to a regular expression.
     // The glob pattern has `*` as a wildcard (zero or more chars)
     // and `\*` as an escape for a literal asterisk.
@@ -164,7 +164,7 @@ function likeRegex (pattern: string): RegExp {
  *
  * @returns The result of the evaluation.
  */
-function evaluateStatement<Args> (args: Args, statement: Statement<Args>): boolean {
+function evaluateStatement<Args> (args:Args, statement:Statement<Args>):boolean {
     const [op, ...params] = statement
 
     try {
@@ -257,7 +257,7 @@ function evaluateStatement<Args> (args: Args, statement: Statement<Args>): boole
  *
  * @returns True if the args are valid according to the policy, false otherwise.
  */
-export function validate<Args> (args: Args, policy: Policy<Args>): boolean {
+export function validate<Args> (args:Args, policy:Policy<Args>):boolean {
     // The top-level policy is an implicit 'and'.
     return policy.every((statement) => evaluateStatement(args, statement))
 }

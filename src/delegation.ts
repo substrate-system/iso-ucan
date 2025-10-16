@@ -20,20 +20,20 @@ import {
  * UCAN Delegation
  */
 export class Delegation {
-    iss: DIDURL
-    aud: DID
-    sub: DID | null
-    cmd: string
-    pol: Policy<unknown>
-    nbf: number | undefined
-    nonce: Uint8Array
-    meta: Record<string, unknown> | undefined
-    exp: number | null
-    envelope: DecodedEnvelope<'dlg'>
-    bytes: Uint8Array
-    cid: CID
+    iss:DIDURL
+    aud:DID
+    sub:DID | null
+    cmd:string
+    pol:Policy<unknown>
+    nbf:number | undefined
+    nonce:Uint8Array
+    meta:Record<string, unknown> | undefined
+    exp:number | null
+    envelope:DecodedEnvelope<'dlg'>
+    bytes:Uint8Array
+    cid:CID
 
-    constructor (envelope: DecodedEnvelope<'dlg'>, bytes: Uint8Array, cid: CID) {
+    constructor (envelope:DecodedEnvelope<'dlg'>, bytes:Uint8Array, cid:CID) {
         this.envelope = envelope
         this.bytes = bytes
         this.cid = cid
@@ -54,7 +54,7 @@ export class Delegation {
      *
      * Does not validate "not before" time, call {@link Delegation.validate} to validate it
      */
-    static async from (options: DelegationFromOptions): Promise<Delegation> {
+    static async from (options:DelegationFromOptions):Promise<Delegation> {
         const { bytes, didResolver: didResolveOptions, verifierResolver } = options
 
         const envelope = Envelope.decode({ envelope: bytes }) as DecodedEnvelope<'dlg'>
@@ -78,7 +78,7 @@ export class Delegation {
     /**
      * Create a delegation from a base64 encoded string
      */
-    static async fromString (token: string): Promise<Delegation> {
+    static async fromString (token:string):Promise<Delegation> {
         const bytes = base64pad.decode(token)
         const envelope = Envelope.decode({ envelope: bytes }) as DecodedEnvelope<'dlg'>
 
@@ -94,18 +94,18 @@ export class Delegation {
     }
 
     static async create<Schema extends StandardSchemaV1> (
-        options: DelegationOptions<Schema>
-    ): Promise<Delegation> {
+        options:DelegationOptions<Schema>
+    ):Promise<Delegation> {
         const nonce = options.nonce || randomBytes(12)
 
-        const payload: DelegationPayload<StandardSchemaV1.InferOutput<Schema>> = {
-            iss: options.iss.toString(),
-            aud: options.aud,
-            sub: options.sub ? options.sub : null,
-            pol: options.pol,
-            cmd: options.cmd,
+        const payload:DelegationPayload<StandardSchemaV1.InferOutput<Schema>> = {
+            iss:options.iss.toString(),
+            aud:options.aud,
+            sub:options.sub ? options.sub : null,
+            pol:options.pol,
+            cmd:options.cmd,
             nonce,
-            exp: expOrTtl(options),
+            exp:expOrTtl(options),
         }
 
         if (options.nbf) {
@@ -119,20 +119,20 @@ export class Delegation {
         assertStructure(payload)
 
         const { signature, signaturePayload } = await Envelope.sign({
-            spec: 'dlg',
-            signer: options.iss,
+            spec:'dlg',
+            signer:options.iss,
             payload,
         })
 
         const bytes = Envelope.encode({ signature, signaturePayload })
 
-        const envelope: DecodedEnvelope<'dlg'> = {
-            alg: options.iss.signatureType,
-            enc: 'DAG-CBOR',
+        const envelope:DecodedEnvelope<'dlg'> = {
+            alg:options.iss.signatureType,
+            enc:'DAG-CBOR',
             signature,
             payload,
-            spec: 'dlg',
-            version: Envelope.VERSION,
+            spec:'dlg',
+            version:Envelope.VERSION,
         }
 
         return new Delegation(envelope, bytes, await cid(envelope))
@@ -143,7 +143,7 @@ export class Delegation {
      *
      * Checks the structure, "not before" time, signature, and revocation status
      */
-    async validate (options: DelegationValidateOptions): Promise<boolean> {
+    async validate (options:DelegationValidateOptions):Promise<boolean> {
         assertStructure(this.envelope.payload)
         assertNotBefore(this.envelope.payload.nbf)
         await verifySignature(
@@ -156,37 +156,37 @@ export class Delegation {
         return true
     }
 
-    toString (): string {
+    toString ():string {
         return base64pad.encode(this.bytes)
     }
 
     toJSON () {
         return {
-            token: this.toString(),
-            cid: this.cid.toString(),
-            envelope: {
-                payload: {
-                    iss: this.iss.toString(),
-                    aud: this.aud.toString(),
-                    sub: this.sub ? this.sub.toString() : null,
-                    cmd: this.cmd,
-                    pol: this.pol,
-                    exp: this.exp,
-                    nbf: this.nbf,
-                    nonce: base64pad.encode(this.nonce),
-                    meta: this.meta,
+            token:this.toString(),
+            cid:this.cid.toString(),
+            envelope:{
+                payload:{
+                    iss:this.iss.toString(),
+                    aud:this.aud.toString(),
+                    sub:this.sub ? this.sub.toString() : null,
+                    cmd:this.cmd,
+                    pol:this.pol,
+                    exp:this.exp,
+                    nbf:this.nbf,
+                    nonce:base64pad.encode(this.nonce),
+                    meta:this.meta,
                 },
-                signature: base64pad.encode(this.envelope.signature),
-                alg: this.envelope.alg,
-                enc: this.envelope.enc,
-                spec: this.envelope.spec,
-                version: this.envelope.version,
+                signature:base64pad.encode(this.envelope.signature),
+                alg:this.envelope.alg,
+                enc:this.envelope.enc,
+                spec:this.envelope.spec,
+                version:this.envelope.version,
             },
         }
     }
 }
 
-function assertStructure (payload: DelegationPayload<unknown>): void {
+function assertStructure (payload:DelegationPayload<unknown>):void {
     didParse(payload.iss)
     didParse(payload.aud)
 

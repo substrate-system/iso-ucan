@@ -9,13 +9,13 @@ export class Capability<
   Schema extends StandardSchemaV1 = StandardSchemaV1,
   Cmd extends string = string
 > {
-    schema: Schema
-    cmd: Cmd
-    isRevoked?: IsRevoked
-    didResolver?: DidResolver
-    verifierResolver: VerifierResolver
+    schema:Schema
+    cmd:Cmd
+    isRevoked?:IsRevoked
+    didResolver?:DidResolver
+    verifierResolver:VerifierResolver
 
-    constructor (options: CapabilityOptions<Schema, Cmd>) {
+    constructor (options:CapabilityOptions<Schema, Cmd>) {
         this.schema = options.schema
         this.cmd = options.cmd
         this.isRevoked = options.isRevoked
@@ -24,12 +24,12 @@ export class Capability<
     }
 
     static from<Schema extends StandardSchemaV1, Cmd extends string = string> (
-        options: CapabilityOptions<Schema, Cmd>
-    ): Capability<Schema, Cmd> {
+        options:CapabilityOptions<Schema, Cmd>
+    ):Capability<Schema, Cmd> {
         return new Capability(options)
     }
 
-    async validate (args: StandardSchemaV1.InferInput<Schema>) {
+    async validate (args:StandardSchemaV1.InferInput<Schema>) {
         const result = await this.schema['~standard'].validate(args)
         return result
     }
@@ -37,38 +37,38 @@ export class Capability<
     /**
      * Invoke this capability
      */
-    async invoke (options: CapabilityInvokeOptions<Schema>): Promise<Invocation> {
+    async invoke (options:CapabilityInvokeOptions<Schema>):Promise<Invocation> {
         const result = await this.schema['~standard'].validate(options.args)
         if (result.issues) {
             throw new SchemaError(result.issues)
         }
 
-        let proofs: Delegation[] = []
+        let proofs:Delegation[] = []
         const iss = didParse(options.iss.did)
         if (iss.did !== options.sub) {
             proofs = await options.store.chain({
-                cmd: this.cmd,
-                sub: options.sub,
-                aud: options.iss.did,
-                args: result.value as CborObject,
+                cmd:this.cmd,
+                sub:options.sub,
+                aud:options.iss.did,
+                args:result.value as CborObject,
             })
         }
         return await Invocation.create({
             ...options,
-            args: result.value as CborObject,
-            cmd: this.cmd,
-            prf: proofs,
-            verifierResolver: this.verifierResolver,
-            didResolver: this.didResolver,
-            isRevoked: this.isRevoked,
+            args:result.value as CborObject,
+            cmd:this.cmd,
+            prf:proofs,
+            verifierResolver:this.verifierResolver,
+            didResolver:this.didResolver,
+            isRevoked:this.isRevoked,
         })
     }
 
     /**
      * Create a delegation for this capability
      */
-    async delegate (options: CapabilityDelegateOptions<Schema>): Promise<Delegation> {
-        const dlg = await Delegation.create({ ...options, cmd: this.cmd })
+    async delegate (options:CapabilityDelegateOptions<Schema>):Promise<Delegation> {
+        const dlg = await Delegation.create({ ...options, cmd:this.cmd })
         await options.store.add([dlg])
         return dlg
     }

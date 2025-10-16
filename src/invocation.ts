@@ -20,13 +20,13 @@ import {
  * UCAN Invocation
  */
 export class Invocation {
-    delegations: Delegation[]
-    cid: CID
-    envelope: DecodedEnvelope<'inv'>
-    payload: InvocationPayload
-    bytes: Uint8Array
+    delegations:Delegation[]
+    cid:CID
+    envelope:DecodedEnvelope<'inv'>
+    payload:InvocationPayload
+    bytes:Uint8Array
 
-    constructor (envelope: DecodedEnvelope<'inv'>, bytes: Uint8Array, cid: CID, delegations: Delegation[]) {
+    constructor (envelope:DecodedEnvelope<'inv'>, bytes:Uint8Array, cid:CID, delegations:Delegation[]) {
         this.envelope = envelope
         this.payload = envelope.payload
         this.bytes = bytes
@@ -34,7 +34,7 @@ export class Invocation {
         this.delegations = delegations
     }
 
-    static async from (options: InvocationFromOptions): Promise<Invocation> {
+    static async from (options:InvocationFromOptions):Promise<Invocation> {
         const { bytes, audience } = options
 
         const envelope = Envelope.decode({ envelope: bytes }) as DecodedEnvelope<'inv'>
@@ -62,7 +62,7 @@ export class Invocation {
         )
 
         // Resolve and validate proofs
-        const proofs: Delegation[] = []
+        const proofs:Delegation[] = []
         const iss = didParse(envelope.payload.iss)
         if (iss.did !== envelope.payload.sub) {
             for (const proof of envelope.payload.prf) {
@@ -78,18 +78,18 @@ export class Invocation {
         return new Invocation(envelope, bytes, _cid, proofs)
     }
 
-    static async create (options: InvocationOptions): Promise<Invocation> {
+    static async create (options:InvocationOptions):Promise<Invocation> {
         const nonce = options.nonce || randomBytes(12)
 
-        const payload: InvocationPayload = {
-            iss: options.iss.toString(),
-            aud: options.aud ? options.aud : options.sub,
-            sub: options.sub,
-            cmd: options.cmd,
+        const payload:InvocationPayload = {
+            iss:options.iss.toString(),
+            aud:options.aud ? options.aud : options.sub,
+            sub:options.sub,
+            cmd:options.cmd,
             nonce,
-            exp: expOrTtl(options),
-            args: options.args,
-            prf: options.prf.map((p) => p.cid),
+            exp:expOrTtl(options),
+            args:options.args,
+            prf:options.prf.map((p) => p.cid),
         }
         if (options.cause) {
             payload.cause = options.cause
@@ -115,27 +115,27 @@ export class Invocation {
         }
 
         const { signature, signaturePayload } = await Envelope.sign({
-            spec: 'inv',
-            signer: options.iss,
+            spec:'inv',
+            signer:options.iss,
             payload,
         })
 
         const bytes = Envelope.encode({ signature, signaturePayload })
 
-        const envelope: DecodedEnvelope<'inv'> = {
-            alg: options.iss.signatureType,
-            enc: 'DAG-CBOR',
+        const envelope:DecodedEnvelope<'inv'> = {
+            alg:options.iss.signatureType,
+            enc:'DAG-CBOR',
             signature,
             payload,
-            spec: 'inv',
-            version: Envelope.VERSION,
+            spec:'inv',
+            version:Envelope.VERSION,
         }
 
         return new Invocation(envelope, bytes, await cid(envelope), options.prf)
     }
 }
 
-function assertStructure (payload: InvocationPayload): void {
+function assertStructure (payload:InvocationPayload):void {
     didParse(payload.iss)
     didParse(payload.sub)
 
@@ -150,7 +150,7 @@ function assertStructure (payload: InvocationPayload): void {
     assertExpiration(payload.exp)
 }
 
-export function assertProofs (payload: InvocationPayload, proofs: Delegation[]): boolean {
+export function assertProofs (payload:InvocationPayload, proofs:Delegation[]):boolean {
     if (payload.prf.length <= 0) {
         throw new Error('UCAN Invocation proofs are required')
     }
@@ -177,7 +177,7 @@ export function assertProofs (payload: InvocationPayload, proofs: Delegation[]):
         }
 
         const nextProof = proofs[index + 1]
-        let next: Payload
+        let next:Payload
         if (nextProof) {
             next = nextProof.envelope.payload
         } else {

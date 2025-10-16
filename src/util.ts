@@ -21,7 +21,7 @@ import type {
 /**
  * Create the signature payload for a given envelope
  */
-export function signaturePayload (envelope: DecodedEnvelope<PayloadSpec>) {
+export function signaturePayload (envelope:DecodedEnvelope<PayloadSpec>) {
     const payloadTag = `ucan/${envelope.spec}@${envelope.version}` as const
     const payload = {
         h: varsig.encode({
@@ -33,11 +33,11 @@ export function signaturePayload (envelope: DecodedEnvelope<PayloadSpec>) {
     return payload
 }
 
-export function nowInSeconds (): number {
+export function nowInSeconds ():number {
     return Math.floor(Date.now() / 1000)
 }
 
-export async function cid (envelope: DecodedEnvelope<PayloadSpec>): Promise<CID> {
+export async function cid (envelope:DecodedEnvelope<PayloadSpec>):Promise<CID> {
     const bytes = Envelope.encode({
         signature: envelope.signature,
         signaturePayload: signaturePayload(envelope),
@@ -50,7 +50,7 @@ export async function cid (envelope: DecodedEnvelope<PayloadSpec>): Promise<CID>
 /**
  * Check if a DID and signature type are compatible
  */
-export function isSigAndDidCompatible (did: VerifiableDID, sigType: SignatureType): boolean {
+export function isSigAndDidCompatible (did:VerifiableDID, sigType:SignatureType):boolean {
     if (did.verifiableDid.type === 'Ed25519' && sigType === 'Ed25519') {
         return true
     }
@@ -84,7 +84,7 @@ export function isSigAndDidCompatible (did: VerifiableDID, sigType: SignatureTyp
 /**
  * Validate the expiration of a UCAN
  */
-export function assertExpiration (exp: number | null): void {
+export function assertExpiration (exp:number | null):void {
     const now = nowInSeconds()
     if (exp !== null && !Number.isSafeInteger(exp)) {
         throw new TypeError(
@@ -102,7 +102,7 @@ export function assertExpiration (exp: number | null): void {
 /**
  * Validate the not before time of a UCAN
  */
-export function assertNotBefore (nbf?: number): void {
+export function assertNotBefore (nbf?:number):void {
     if (nbf && nbf > nowInSeconds()) {
         throw new Error('UCAN not valid yet')
     }
@@ -112,9 +112,9 @@ export function assertNotBefore (nbf?: number): void {
  * Validate the issuer and signature of a UCAN
  */
 export async function validateIssuerAndSignature (
-    envelope: DecodedEnvelope<PayloadSpec>,
-    didResolver?: DidResolver
-): Promise<VerifiableDID> {
+    envelope:DecodedEnvelope<PayloadSpec>,
+    didResolver?:DidResolver
+):Promise<VerifiableDID> {
     const issuer = await DID.fromString(envelope.payload.iss, didResolver)
 
     if (!isSigAndDidCompatible(issuer, envelope.alg)) {
@@ -130,10 +130,10 @@ export async function validateIssuerAndSignature (
  * Verify the signature of a UCAN and that issuer is compatible with the signature
  */
 export async function verifySignature (
-    envelope: DecodedEnvelope<PayloadSpec>,
-    signatureVerifierResolver: Resolver,
-    didResolver?: DidResolver
-): Promise<boolean> {
+    envelope:DecodedEnvelope<PayloadSpec>,
+    signatureVerifierResolver:Resolver,
+    didResolver?:DidResolver
+):Promise<boolean> {
     const issuer = await validateIssuerAndSignature(envelope, didResolver)
     const isVerified = await signatureVerifierResolver.verify({
         signature: envelope.signature,
@@ -161,7 +161,7 @@ export async function verifySignature (
  *
  * @throws Error if the command is syntactically invalid.
  */
-export function assertIsValidCommand (command: string): void {
+export function assertIsValidCommand (command:string):void {
     // Rule: Must be a string
     if (typeof command !== 'string') {
         throw new TypeError(
@@ -212,7 +212,7 @@ export function assertIsValidCommand (command: string): void {
  * assertNonce('foo') // throws
  * ```
  */
-export function assertNonce (nonce: unknown): void {
+export function assertNonce (nonce:unknown):void {
     if (!(nonce instanceof Uint8Array)) {
         throw new TypeError(
       `Invalid nonce: Expected Uint8Array, got ${Object.prototype.toString.call(nonce)}`
@@ -223,7 +223,7 @@ export function assertNonce (nonce: unknown): void {
 /**
  * Assert that args is a CBOR serializable object.
  */
-export function assertArgs (args: unknown): void {
+export function assertArgs (args:unknown):void {
     const parsed = cborObject.safeParse(args)
     if (parsed.error) {
         const pretty = z.prettifyError(parsed.error)
@@ -237,7 +237,7 @@ export function assertArgs (args: unknown): void {
  *
  * @throws Error if meta is not a Record<PropertyKey, unknown>.
  */
-export function assertMeta (meta: unknown): void {
+export function assertMeta (meta:unknown):void {
     if (meta) {
         const parsed = cborObject.safeParse(meta)
         if (parsed.error) {
@@ -251,7 +251,7 @@ export function assertMeta (meta: unknown): void {
 /**
  * Assert that the input is not revoked.
  */
-export async function assertNotRevoked (cid: CID, isRevokedFn?: (cid: CID) => Promise<boolean>): Promise<void> {
+export async function assertNotRevoked (cid:CID, isRevokedFn?:(cid:CID) => Promise<boolean>):Promise<void> {
     isRevokedFn = isRevokedFn ?? (async () => false)
     const isRevoked = await isRevokedFn(cid)
     if (isRevoked) {
@@ -262,7 +262,7 @@ export async function assertNotRevoked (cid: CID, isRevokedFn?: (cid: CID) => Pr
 /**
  * Expiration or TTL (default 300 seconds)
  */
-export function expOrTtl ({ exp, ttl }: { exp?: number | null; ttl?: number }): number | null {
+export function expOrTtl ({ exp, ttl }:{ exp?:number | null; ttl?:number }):number | null {
     if (exp === null) {
         return exp
     }
@@ -325,7 +325,7 @@ export const statement:z.ZodType<Statement<unknown>> = z.lazy(() => {
 
 export const policySchema = z.array(statement)
 
-export function assertPolicy (policy: unknown): void {
+export function assertPolicy (policy:unknown):void {
     const parsed = policySchema.safeParse(policy)
     if (parsed.error) {
         const pretty = z.prettifyError(parsed.error)
@@ -340,6 +340,6 @@ export function assertPolicy (policy: unknown): void {
  * @returns Whether the specified value has a runtime type of `object` and is
  * neither `null` nor an `Array`.
  */
-export function isObject (value: unknown): value is Record<PropertyKey, unknown> {
+export function isObject (value:unknown):value is Record<PropertyKey, unknown> {
     return Boolean(value) && typeof value === 'object' && !Array.isArray(value)
 }

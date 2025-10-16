@@ -15,8 +15,8 @@ export type VarsigEncoding = 'RAW' | 'DAG-CBOR'
 export type VarsigAlgorithm = SignatureType
 
 export interface VarsigOptions {
-  enc: VarsigEncoding
-  alg: VarsigAlgorithm
+  enc:VarsigEncoding
+  alg:VarsigAlgorithm
 }
 
 export type DecodeOutput = VarsigOptions

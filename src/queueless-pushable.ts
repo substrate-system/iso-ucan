@@ -39,21 +39,21 @@ export interface Pushable<T> extends AsyncGenerator<T, void, unknown> {
    * error is passed the buffer is cleared immediately and the next iteration will
    * throw the passed error
    */
-  end(err?: Error, options?: AbortOptions & RaceSignalOptions): Promise<void>
+  end(err?:Error, options?:AbortOptions & RaceSignalOptions):Promise<void>
 
   /**
    * Push a value into the iterable. Values are yielded from the iterable in the order
    * they are pushed. Values not yet consumed from the iterable are buffered.
    */
-  push(value: T, options?: AbortOptions & RaceSignalOptions): Promise<void>
+  push(value:T, options?:AbortOptions & RaceSignalOptions):Promise<void>
 }
 
 class QueuelessPushable <T> implements Pushable<T> {
-    private readNext: PromiseWithResolvers<void>
-    private haveNext: PromiseWithResolvers<void>
-    private ended: boolean
-    private nextResult: IteratorResult<T> | undefined
-    private error?: Error
+    private readNext:PromiseWithResolvers<void>
+    private haveNext:PromiseWithResolvers<void>
+    private ended:boolean
+    private nextResult:IteratorResult<T> | undefined
+    private error?:Error
 
     constructor () {
         this.ended = false
@@ -62,15 +62,15 @@ class QueuelessPushable <T> implements Pushable<T> {
         this.haveNext = deferred()
     }
 
-    async [Symbol.asyncDispose] (): Promise<void> {
+    async [Symbol.asyncDispose] ():Promise<void> {
         await this.end()
     }
 
-    [Symbol.asyncIterator] (): AsyncGenerator<T, void, unknown> {
+    [Symbol.asyncIterator] ():AsyncGenerator<T, void, unknown> {
         return this
     }
 
-    async next (): Promise<IteratorResult<T, void>> {
+    async next ():Promise<IteratorResult<T, void>> {
         if (this.nextResult == null) {
             // wait for the supplier to push a value
             await this.haveNext.promise
@@ -90,7 +90,7 @@ class QueuelessPushable <T> implements Pushable<T> {
         return nextResult
     }
 
-    async throw (err?: Error): Promise<IteratorReturnResult<undefined>> {
+    async throw (err?:Error):Promise<IteratorReturnResult<undefined>> {
         this.ended = true
         this.error = err
 
@@ -101,7 +101,7 @@ class QueuelessPushable <T> implements Pushable<T> {
             this.haveNext.reject(err)
         }
 
-        const result: IteratorReturnResult<undefined> = {
+        const result:IteratorReturnResult<undefined> = {
             done: true,
             value: undefined
         }
@@ -109,8 +109,8 @@ class QueuelessPushable <T> implements Pushable<T> {
         return result
     }
 
-    async return (): Promise<IteratorResult<T>> {
-        const result: IteratorReturnResult<undefined> = {
+    async return ():Promise<IteratorResult<T>> {
+        const result:IteratorReturnResult<undefined> = {
             done: true,
             value: undefined
         }
@@ -124,11 +124,11 @@ class QueuelessPushable <T> implements Pushable<T> {
         return result
     }
 
-    async push (value: T, options?: AbortOptions & RaceSignalOptions): Promise<void> {
+    async push (value:T, options?:AbortOptions & RaceSignalOptions):Promise<void> {
         await this._push(value, options)
     }
 
-    async end (err?: Error, options?: AbortOptions & RaceSignalOptions): Promise<void> {
+    async end (err?:Error, options?:AbortOptions & RaceSignalOptions):Promise<void> {
         if (err != null) {
             await this.throw(err)
         } else {
@@ -137,7 +137,7 @@ class QueuelessPushable <T> implements Pushable<T> {
         }
     }
 
-    private async _push (value?: T, options?: AbortOptions & RaceSignalOptions): Promise<void> {
+    private async _push (value?:T, options?:AbortOptions & RaceSignalOptions):Promise<void> {
         if (value != null && this.ended) {
             throw this.error ?? new Error('Cannot push value onto an ended pushable')
         }
@@ -168,6 +168,6 @@ class QueuelessPushable <T> implements Pushable<T> {
     }
 }
 
-export function queuelessPushable <T> (): Pushable<T> {
+export function queuelessPushable <T> ():Pushable<T> {
     return new QueuelessPushable<T>()
 }

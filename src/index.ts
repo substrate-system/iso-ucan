@@ -51,7 +51,7 @@ const VARINT: Record<'VARSIG' | 'VERSION' | VarsigEncoding | VarsigAlgorithm, nu
     EIP191: [236, 1, 231, 1, 27, 145, 195, 3],
 }
 
-export function encode (options: VarsigOptions): Uint8Array {
+export function encode (options:VarsigOptions):Uint8Array {
     const enc = VARINT[options.enc]
     if (!enc) {
         throw new TypeError(`Unsupported encoding ${options.enc}`)
@@ -65,7 +65,7 @@ export function encode (options: VarsigOptions): Uint8Array {
     return Uint8Array.from([...VARINT.VARSIG, ...VARINT.VERSION, ...alg, ...enc])
 }
 
-function getEncoding (bytes: Uint8Array): VarsigEncoding {
+function getEncoding (bytes:Uint8Array):VarsigEncoding {
     const [code] = varint.decode(bytes)
     const enc = CODE_ENCODING[code]
     if (!enc) {
@@ -74,7 +74,7 @@ function getEncoding (bytes: Uint8Array): VarsigEncoding {
     return enc
 }
 
-function getPreset (bytes: Uint8Array, presets: VarsigAlgorithm[]): VarsigAlgorithm {
+function getPreset (bytes:Uint8Array, presets:VarsigAlgorithm[]):VarsigAlgorithm {
     for (const preset of presets) {
         if (equals(bytes, Uint8Array.from(VARINT[preset]))) {
             return preset
@@ -86,7 +86,7 @@ function getPreset (bytes: Uint8Array, presets: VarsigAlgorithm[]): VarsigAlgori
 /**
  * Decode varsig header
  */
-export function decode (buf: Uint8Array): DecodeOutput {
+export function decode (buf:Uint8Array):DecodeOutput {
     const bytes = new IOBuffer(buf)
     const varsig = bytes.readBytes(1)
     if (varsig[0] !== VARINT.VARSIG[0]) {

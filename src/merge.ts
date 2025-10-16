@@ -42,11 +42,11 @@ import { queuelessPushable, type Pushable } from './queueless-pushable.js'
  * ```
  */
 
-function isAsyncIterable <T> (thing: any): thing is AsyncIterable<T> {
+function isAsyncIterable <T> (thing:any):thing is AsyncIterable<T> {
     return thing[Symbol.asyncIterator] != null
 }
 
-async function addAllToPushable <T> (sources: Array<AsyncIterable<T> | Iterable<T>>, output: Pushable<T>, signal: AbortSignal): Promise<void> {
+async function addAllToPushable <T> (sources:Array<AsyncIterable<T> | Iterable<T>>, output:Pushable<T>, signal:AbortSignal):Promise<void> {
     try {
         await Promise.all(
             sources.map(async (source) => {
@@ -62,7 +62,7 @@ async function addAllToPushable <T> (sources: Array<AsyncIterable<T> | Iterable<
         await output.end(undefined, {
             signal
         })
-    } catch (err: any) {
+    } catch (err:any) {
         await output.end(err, {
             signal
         })
@@ -70,7 +70,7 @@ async function addAllToPushable <T> (sources: Array<AsyncIterable<T> | Iterable<
     }
 }
 
-async function * mergeSources <T> (sources: Array<AsyncIterable<T> | Iterable<T>>): AsyncGenerator<T, void, undefined> {
+async function * mergeSources <T> (sources:Array<AsyncIterable<T> | Iterable<T>>):AsyncGenerator<T, void, undefined> {
     const controller = new AbortController()
     const output = queuelessPushable<T>()
 
@@ -84,7 +84,7 @@ async function * mergeSources <T> (sources: Array<AsyncIterable<T> | Iterable<T>
     }
 }
 
-function * mergeSyncSources <T> (syncSources: Array<Iterable<T>>): Generator<T, void, undefined> {
+function * mergeSyncSources <T> (syncSources:Array<Iterable<T>>):Generator<T, void, undefined> {
     for (const source of syncSources) {
         yield * source
     }
@@ -96,10 +96,10 @@ function * mergeSyncSources <T> (syncSources: Array<Iterable<T>>): Generator<T, 
  * Nb. sources are iterated over in parallel so the
  * order of emitted items is not guaranteed.
  */
-function merge <T> (...sources: Array<Iterable<T>>): Generator<T, void, undefined>
-function merge <T> (...sources: Array<AsyncIterable<T> | Iterable<T>>): AsyncGenerator<T, void, undefined>
-function merge <T> (...sources: Array<AsyncIterable<T> | Iterable<T>>): AsyncGenerator<T, void, undefined> | Generator<T, void, undefined> {
-    const syncSources: Array<Iterable<T>> = []
+function merge <T> (...sources:Array<Iterable<T>>):Generator<T, void, undefined>
+function merge <T> (...sources:Array<AsyncIterable<T> | Iterable<T>>):AsyncGenerator<T, void, undefined>
+function merge <T> (...sources:Array<AsyncIterable<T> | Iterable<T>>):AsyncGenerator<T, void, undefined> | Generator<T, void, undefined> {
+    const syncSources:Array<Iterable<T>> = []
 
     for (const source of sources) {
         if (!isAsyncIterable(source)) {

@@ -42,37 +42,39 @@ export type CborObject =
  */
 
 export interface DelegationOptions<Schema extends StandardSchemaV1> {
-  iss: ISigner
-  aud: DID
-  sub: DID | null
-  pol: Policy<StandardSchemaV1.InferOutput<Schema>>
+  iss:ISigner
+  aud:DID
+  sub:DID | null
+  pol:Policy<StandardSchemaV1.InferOutput<Schema>>
   /**
    * Expiration time in seconds or null for no expiration
    */
-  exp?: number | null
+  exp?:number|null
+
   /**
    * Time to live in seconds, expiration thats precedence over ttl
    * @default 300
    */
-  ttl?: number
+  ttl?:number
+
   /**
    * Not before time in seconds
    * Delegation is not valid before this time
    */
-  nbf?: number
-  nonce?: Uint8Array
-  cmd: string
-  meta?: CborObject
+  nbf?:number
+  nonce?:Uint8Array
+  cmd:string
+  meta?:CborObject
 }
 
 export interface DelegationValidateOptions {
-  isRevoked?: IsRevoked
-  didResolver?: DidResolver
-  verifierResolver: VerifierResolver
+  isRevoked?:IsRevoked
+  didResolver?:DidResolver
+  verifierResolver:VerifierResolver
 }
 
 export interface DelegationFromOptions extends DelegationValidateOptions {
-  bytes: Uint8Array
+  bytes:Uint8Array
 }
 
 /**
@@ -83,38 +85,38 @@ export interface DelegationFromOptions extends DelegationValidateOptions {
  * Invocation options
  */
 export interface InvocationOptions extends DelegationValidateOptions {
-  iss: ISigner
-  aud?: DID
-  sub: DID
-  cmd: string
-  args: CborObject
+  iss:ISigner
+  aud?:DID
+  sub:DID
+  cmd:string
+  args:CborObject
   /**
    * Proofs of the chain of authority
    */
-  prf: Delegation[]
+  prf:Delegation[]
   /**
    * Expiration time in seconds or null for no expiration
    */
-  exp?: number | null
+  exp?:number | null
   /**
    * Time to live in seconds, expiration thats precedence over ttl
    * @default 300
    */
-  ttl?: number
+  ttl?:number
   /**
    * Issued at time in seconds
    */
-  iat?: number
-  nbf?: number
-  nonce?: Uint8Array
-  cause?: CID
-  meta?: CborObject
+  iat?:number
+  nbf?:number
+  nonce?:Uint8Array
+  cause?:CID
+  meta?:CborObject
 }
 
 export interface InvocationFromOptions extends DelegationValidateOptions {
-  bytes: Uint8Array
-  audience: VerifiableDID
-  resolveProof: ResolveProof
+  bytes:Uint8Array
+  audience:VerifiableDID
+  resolveProof:ResolveProof
 }
 
 /**
@@ -128,8 +130,8 @@ export interface CapabilityOptions<
   Schema extends StandardSchemaV1,
   Cmd extends string = string,
 > extends DelegationValidateOptions {
-  schema: Schema
-  cmd: Cmd
+  schema:Schema
+  cmd:Cmd
 }
 
 /**
@@ -140,7 +142,7 @@ export interface CapabilityDelegateOptions<Schema extends StandardSchemaV1>
   /**
    * Store to add the delegation to
    */
-  store: Store
+  store:Store
 }
 
 /**
@@ -151,11 +153,11 @@ export interface CapabilityInvokeOptions<Schema extends StandardSchemaV1>
     InvocationOptions,
     'cmd' | 'args' | 'prf' | 'verifierResolver' | 'didResolver' | 'isRevoked'
   > {
-  args: StandardSchemaV1.InferOutput<Schema>
+  args:StandardSchemaV1.InferOutput<Schema>
   /**
    * Store to resolve proofs from
    */
-  store: Store
+  store:Store
 }
 
 /**
@@ -166,10 +168,10 @@ export interface CapabilityInvokeOptions<Schema extends StandardSchemaV1>
  * Resolve proofs options
  */
 export interface StoreProofsOptions {
-  aud?: DID
-  sub: DID | null
-  cmd: string
-  args: CborObject
+  aud?:DID
+  sub:DID | null
+  cmd:string
+  args:CborObject
 }
 
 /**
@@ -178,25 +180,25 @@ export interface StoreProofsOptions {
 export type Promisable<T> = T | PromiseLike<T>
 
 export interface HandlerOptions<Schema extends StandardSchemaV1> {
-  args: StandardSchemaV1.InferOutput<Schema>
-  store: Store
+  args:StandardSchemaV1.InferOutput<Schema>
+  store:Store
 }
 
 export type Handler<Schema extends StandardSchemaV1, Output> = (
-  options: HandlerOptions<Schema>
+  options:HandlerOptions<Schema>
 ) => Promisable<Output>
 
 export interface RouteOptions<
   Cap extends Capability<StandardSchemaV1>,
   Output,
 > {
-  capability: Cap
-  handler: Handler<Cap['schema'], Output>
+  capability:Cap
+  handler:Handler<Cap['schema'], Output>
 }
 
 export type RouteOutput<Cap extends Capability<StandardSchemaV1>, Output> = {
-  cap: Cap
-  fn: (options: RouteHandlerOptions) => Promisable<Output>
+  cap:Cap
+  fn:(options:RouteHandlerOptions) => Promisable<Output>
 }
 
 /**
@@ -208,11 +210,11 @@ export type InferProtocol<
     RouteOutput<Capability<StandardSchemaV1>, unknown>
   >,
 > = {
-  [K in keyof Routes]: Routes[K] extends RouteOutput<infer Cap, infer Output>
+  [K in keyof Routes]:Routes[K] extends RouteOutput<infer Cap, infer Output>
     ? {
-        cmd: Cap['cmd'] extends K ? Cap['cmd'] : never
-        in: StandardSchemaV1.InferOutput<Cap['schema']>
-        out: Output
+        cmd:Cap['cmd'] extends K ? Cap['cmd'] : never
+        in:StandardSchemaV1.InferOutput<Cap['schema']>
+        out:Output
       }
     : never
 }[keyof Routes]
@@ -220,9 +222,9 @@ export type InferProtocol<
 export type Protocol<
   Cap extends Capability<StandardSchemaV1> = Capability<StandardSchemaV1>,
 > = {
-  cmd: Cap['cmd']
-  in: StandardSchemaV1.InferOutput<Cap['schema']>
-  out: unknown
+  cmd:Cap['cmd']
+  in:StandardSchemaV1.InferOutput<Cap['schema']>
+  out:unknown
 }[]
 
 /**
@@ -231,9 +233,9 @@ export type Protocol<
  * 2. Router values are RouteOutput types that match the capability
  */
 export type Router<Caps extends readonly Capability<StandardSchemaV1>[]> = {
-  [K in Caps[number]['cmd']]: Extract<
+  [K in Caps[number]['cmd']]:Extract<
     Caps[number],
-    { cmd: K }
+    { cmd:K }
   > extends infer Cap
     ? Cap extends Capability<StandardSchemaV1>
       ? RouteOutput<Cap, unknown>
@@ -242,10 +244,10 @@ export type Router<Caps extends readonly Capability<StandardSchemaV1>[]> = {
 }
 
 export interface RouteHandlerOptions {
-  request: Request
-  issuer: ISigner
-  invocation: Invocation
-  store: Store
+  request:Request
+  issuer:ISigner
+  invocation:Invocation
+  store:Store
 }
 
 /**
@@ -257,15 +259,15 @@ export type RouterClient<
   >,
 > = {
   request<Cmd extends Router['cmd']>(
-    cmd: Cmd,
-    args: Extract<Router, { cmd: Cmd }>['in']
-  ): Promise<Extract<Router, { cmd: Cmd }>['out']>
+    cmd:Cmd,
+    args:Extract<Router, { cmd:Cmd }>['in']
+  ):Promise<Extract<Router, { cmd:Cmd }>['out']>
 }
 
 export type ClientOptions = {
-  url: string
-  issuer: ISigner
-  audience: DIDURLObject
-  store: Store
-  capabilities: Capability<StandardSchemaV1, string>[]
+  url:string
+  issuer:ISigner
+  audience:DIDURLObject
+  store:Store
+  capabilities:Capability<StandardSchemaV1, string>[]
 }

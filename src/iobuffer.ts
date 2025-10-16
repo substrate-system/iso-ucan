@@ -29,41 +29,41 @@ export interface IOBufferOptions {
   /**
    * Ignore the first n bytes of the ArrayBuffer.
    */
-  offset?: number;
+  offset?:number;
 }
 
 export class IOBuffer {
     /**
    * Reference to the internal ArrayBuffer object.
    */
-    public buffer: ArrayBufferLike
+    public buffer:ArrayBufferLike
 
     /**
    * Byte length of the internal ArrayBuffer.
    */
-    public byteLength: number
+    public byteLength:number
 
     /**
    * Byte offset of the internal ArrayBuffer.
    */
-    public byteOffset: number
+    public byteOffset:number
 
     /**
    * Byte length of the internal ArrayBuffer.
    */
-    public length: number
+    public length:number
 
     /**
    * The current offset of the buffer's pointer.
    */
-    public offset: number
+    public offset:number
 
-    private lastWrittenByte: number
-    private littleEndian: boolean
+    private lastWrittenByte:number
+    private littleEndian:boolean
 
-    private _data: DataView
-    private _mark: number
-    private _marks: number[]
+    private _data:DataView
+    private _mark:number
+    private _marks:number[]
 
     /**
    * Create a new IOBuffer.
@@ -76,8 +76,8 @@ export class IOBuffer {
    * @returns A new IOBuffer instance.
    */
     public constructor (
-        data: InputData = defaultByteLength,
-        options: IOBufferOptions = {},
+        data:InputData = defaultByteLength,
+        options:IOBufferOptions = {},
     ) {
         let dataIsGiven = false
         if (typeof data === 'number') {
@@ -117,7 +117,7 @@ export class IOBuffer {
    * @param byteLength - The needed memory in bytes.
    * @returns `true` if there is sufficient space and `false` otherwise.
    */
-    public available (byteLength = 1): boolean {
+    public available (byteLength = 1):boolean {
         return this.offset + byteLength <= this.length
     }
 
@@ -126,7 +126,7 @@ export class IOBuffer {
    * values.
    * @returns `true` if little-endian mode is used, `false` otherwise.
    */
-    public isLittleEndian (): boolean {
+    public isLittleEndian ():boolean {
         return this.littleEndian
     }
 
@@ -134,7 +134,7 @@ export class IOBuffer {
    * Set little-endian mode for reading and writing multi-byte values.
    * @returns This.
    */
-    public setLittleEndian (): this {
+    public setLittleEndian ():this {
         this.littleEndian = true
         return this
     }
@@ -143,7 +143,7 @@ export class IOBuffer {
    * Check if big-endian mode is used for reading and writing multi-byte values.
    * @returns `true` if big-endian mode is used, `false` otherwise.
    */
-    public isBigEndian (): boolean {
+    public isBigEndian ():boolean {
         return !this.littleEndian
     }
 
@@ -151,7 +151,7 @@ export class IOBuffer {
    * Switches to big-endian mode for reading and writing multi-byte values.
    * @returns This.
    */
-    public setBigEndian (): this {
+    public setBigEndian ():this {
         this.littleEndian = false
         return this
     }

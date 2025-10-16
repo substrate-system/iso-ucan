@@ -11,17 +11,17 @@ export const VERSION = '1.0.0-rc.1'
 /**
  * Get the signature payload for a given payload
  */
-export function getSignaturePayload (options: {
-  spec: PayloadSpec
-  payload: Payload
-  version?: string
-  signatureType: SignatureType
-}): SignaturePayload {
+export function getSignaturePayload (options:{
+  spec:PayloadSpec
+  payload:Payload
+  version?:string
+  signatureType:SignatureType
+}):SignaturePayload {
     const { spec, version, signatureType, payload } = options
 
-    const payloadTag: PayloadTag = `ucan/${spec}@${version ?? VERSION}` as PayloadTag
+    const payloadTag:PayloadTag = `ucan/${spec}@${version ?? VERSION}` as PayloadTag
 
-    const h = varsig.encode({ enc: 'DAG-CBOR', alg: signatureType })
+    const h = varsig.encode({ enc:'DAG-CBOR', alg:signatureType })
 
     const signaturePayload = {
         h,
@@ -34,7 +34,7 @@ export function getSignaturePayload (options: {
 /**
  * Decode a signature payload
  */
-export function decodeSignaturePayload (bytes: Uint8Array) {
+export function decodeSignaturePayload (bytes:Uint8Array) {
     const decoded = cbor.decode(bytes) as unknown
 
     if (!isObject(decoded)) {
@@ -55,7 +55,7 @@ export function decodeSignaturePayload (bytes: Uint8Array) {
         throw new TypeError('Invalid signature payload missing payload')
     }
 
-    const payloadTag: PayloadTag = keys[1] as PayloadTag
+    const payloadTag:PayloadTag = keys[1] as PayloadTag
     const { alg, enc } = varsig.decode((decoded as SignaturePayload).h)
     const payload = (decoded as SignaturePayload)[payloadTag]
     return {
@@ -68,24 +68,24 @@ export function decodeSignaturePayload (bytes: Uint8Array) {
 /**
  * Check if a payload is an invocation payload
  */
-export function isInvocationPayload (payload: Payload): payload is InvocationPayload {
+export function isInvocationPayload (payload:Payload):payload is InvocationPayload {
     return 'args' in payload
 }
 
 /**
  * Check if a payload is a delegation payload
  */
-export function isDelegationPayload (payload: Payload): payload is DelegationPayload {
+export function isDelegationPayload (payload:Payload):payload is DelegationPayload {
     return 'pol' in payload
 }
 
-export async function sign (options: EnvelopeSignOptions) {
+export async function sign (options:EnvelopeSignOptions) {
     const { spec, version, signer, payload } = options
 
     const signaturePayload = getSignaturePayload({
         spec,
         version,
-        signatureType: signer.signatureType,
+        signatureType:signer.signatureType,
         payload,
     })
     const signature = await signer.sign(cbor.encode(signaturePayload))
@@ -100,7 +100,7 @@ export async function sign (options: EnvelopeSignOptions) {
  *
  * @see https://github.com/ucan-wg/spec#envelope
  */
-export function encode (options: EnvelopeEncodeOptions): Uint8Array {
+export function encode (options:EnvelopeEncodeOptions):Uint8Array {
     const { signature, signaturePayload } = options
 
     const envelope = [signature, signaturePayload]
@@ -113,7 +113,7 @@ export function encode (options: EnvelopeEncodeOptions): Uint8Array {
  *
  * @see https://github.com/ucan-wg/spec#envelope
  */
-export function decode<Spec extends PayloadSpec> (options: EnvelopeDecodeOptions): DecodedEnvelope<Spec> {
+export function decode<Spec extends PayloadSpec> (options:EnvelopeDecodeOptions):DecodedEnvelope<Spec> {
     const { envelope } = options
 
     const decoded = cbor.decode(envelope as ByteView<Envelope>) as Envelope
@@ -121,7 +121,7 @@ export function decode<Spec extends PayloadSpec> (options: EnvelopeDecodeOptions
     const [signature, sigPayload] = decoded
     const [_h, payloadTag] = Object.keys(sigPayload)
     const header = sigPayload.h
-    const payload: DelegationPayload | InvocationPayload = sigPayload[payloadTag as PayloadTag]
+    const payload:DelegationPayload | InvocationPayload = sigPayload[payloadTag as PayloadTag]
 
     const [_ucan, specVersion] = payloadTag.split('/')
     const [spec, version] = specVersion.split('@')

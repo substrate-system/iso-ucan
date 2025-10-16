@@ -5,10 +5,10 @@ import type { Capability } from './capability.js'
 export function route<
   Cap extends Capability<StandardSchemaV1>,
   Output
-> (options: RouteOptions<Cap, Output>): RouteOutput<Cap, Output> {
+> (options:RouteOptions<Cap, Output>):RouteOutput<Cap, Output> {
     return {
         cap: options.capability,
-        fn: async ({ request, issuer, invocation, store }: RouteHandlerOptions) => {
+        fn: async ({ invocation, store }:RouteHandlerOptions) => {
             const { capability, handler } = options
 
             const args = await capability.validate(invocation.payload.args)

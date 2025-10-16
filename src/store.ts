@@ -13,10 +13,10 @@ const POWERLINE = '$pwrl'
  * Store
  */
 export class Store {
-    driver: Driver
-    kv: KV
+    driver:Driver
+    kv:KV
 
-    constructor (driver: Driver) {
+    constructor (driver:Driver) {
         this.driver = driver
 
         this.kv = new KV({
@@ -27,7 +27,7 @@ export class Store {
     /**
      * Set a delegation in the store by CID and index it by cmd and aud
      */
-    async #set (delegation: Delegation): Promise<void> {
+    async #set (delegation:Delegation):Promise<void> {
         const options = {
             expiration: delegation.envelope.payload.exp,
         }
@@ -37,14 +37,14 @@ export class Store {
         await this.kv.set([cid], delegation.toString(), options)
 
         // Index by subject and audience
-        let sub: string | null = delegation.sub ? delegation.sub : null
+        let sub:string | null = delegation.sub ? delegation.sub : null
         if (sub === null) {
             sub = POWERLINE
         }
         await this.kv.set([sub, delegation.aud, cid], cid, options)
     }
 
-    async add (delegations: Delegation[]): Promise<void> {
+    async add (delegations:Delegation[]):Promise<void> {
         for (const delegation of delegations) {
             await this.#set(delegation)
         }
@@ -53,7 +53,7 @@ export class Store {
     /**
      * Get a delegation by cid
      */
-    async get (cid: string): Promise<Delegation | undefined> {
+    async get (cid:string):Promise<Delegation | undefined> {
         const str = await (this.kv.get as (key: string[]) => Promise<string | undefined>)([
             cid,
         ])
@@ -66,7 +66,7 @@ export class Store {
     /**
      * Resolve a proof by CID
      */
-    async resolveProof (cid: CID): Promise<Delegation> {
+    async resolveProof (cid:CID):Promise<Delegation> {
         const delegation = await this.get(cid.toString())
         if (!delegation) {
             throw new Error(`Delegation not found: ${cid.toString()}`)
@@ -77,9 +77,9 @@ export class Store {
     /**
      * List proofs by sub and aud
      */
-    async * proofs (options: Omit<StoreProofsOptions, 'args'>): AsyncGenerator<Delegation> {
-        let sub: string | null = options.sub ? options.sub.toString() : null
-        let aud: string | undefined = options.aud ? options.aud.toString() : undefined
+    async * proofs (options:Omit<StoreProofsOptions, 'args'>):AsyncGenerator<Delegation> {
+        let sub:string | null = options.sub ? options.sub.toString() : null
+        let aud:string | undefined = options.aud ? options.aud.toString() : undefined
 
         if (!aud && !sub) {
             throw new Error('No audience or subject provided')
@@ -109,7 +109,7 @@ export class Store {
      * Resolve a single chain of proofs ending with a root (subject === issuer).
      * Returns the first such chain found (depth-first).
      */
-    async chain ({ aud, sub, cmd, args }: StoreProofsOptions): Promise<Delegation[]> {
+    async chain ({ aud, sub, cmd, args }:StoreProofsOptions):Promise<Delegation[]> {
     // console.log('🚀 ~ aud', aud, 'sub', sub, 'cmd', cmd)
         const parents = parentCmds(cmd)
 
@@ -156,7 +156,7 @@ export class Store {
  * parentCmds('/foo/bar/baz') // ["/", "/foo", "/foo/bar", "/foo/bar/baz"]
  * ```
  */
-function parentCmds (cmd: string): string[] {
+function parentCmds (cmd:string):string[] {
     if (!cmd || cmd === '/') return ['/']
     const parts = cmd.split('/').filter(Boolean)
     const result = ['/']
